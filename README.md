@@ -81,3 +81,12 @@ Aplikácia je určená domácim nadšencom, ktorí zbierajú víno alebo destil�
 - štatistiky zbierky (celková hodnota, najlepšie hodnotené fľaše, rozdelenie podľa krajín),
 - zdieľanie udalosti odkazom a pozvánky pre ďalších používateľov,
 - zoznam „na dokúpenie“ (wishlist).
+
+## Spustenie
+
+Aplikácia beží na frameworku [Vaííčko](https://github.com/thevajko/vaiicko). Pôvodná statická verzia je v priečinku `html`.
+
+- **PHP server:** v koreni repozitára spustiť `php -S localhost:8000 -t public` a otvoriť <http://localhost:8000/>.
+- **Docker:** v priečinku `docker` spustiť `docker compose up` a otvoriť <http://localhost/>.
+
+Stránky: úvod (`?c=home`) a moja zbierka (`?c=collection`).
