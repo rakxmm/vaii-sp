@@ -9,7 +9,7 @@ $pages = [
     $link->url('home.index') => 'Úvod',
     $link->url('collection.index') => 'Moja zbierka',
 ];
-$currentUrl = $link->url([]);
+$currentUrl = $link->url('index');
 $pageTitle = $pages[$currentUrl] ?? null;
 ?>
 <!DOCTYPE html>
