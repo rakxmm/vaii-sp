@@ -8,6 +8,7 @@
 $pages = [
     $link->url('home.index') => 'Úvod',
     $link->url('collection.index') => 'Moja zbierka',
+    $link->url('note.index') => 'Poznámky',
 ];
 $currentUrl = $link->url('index');
 $pageTitle = $pages[$currentUrl] ?? null;

@@ -20,7 +20,8 @@ a {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
 }
 
@@ -527,6 +528,10 @@ summary::-webkit-details-marker {
   margin-bottom: 4px;
   font-size: 13px;
   color: #666;
+}
+
+.field-wide {
+  grid-column: 1 / -1;
 }
 
 .form-actions {

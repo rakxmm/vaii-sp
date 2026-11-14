@@ -111,9 +111,10 @@ use App\Models\Bottle;
                     <summary aria-label="Akcie pre fľašu <?= e($bottle->name) ?>">&#8943;</summary>
                     <ul class="dropdown">
                       <li><a href="<?= $link->url('collection.edit', ['id' => $bottle->id]) ?>">Upraviť</a></li>
+                      <li><a href="<?= $link->url('note.add', ['bottleId' => $bottle->id]) ?>">Pridať poznámku</a></li>
                       <li class="separator" aria-hidden="true"></li>
                       <li>
-                        <form method="post" action="<?= $link->url('collection.delete') ?>" onsubmit="return confirm('Naozaj odstrániť túto fľašu?')">
+                        <form method="post" action="<?= $link->url('collection.delete') ?>" onsubmit="return confirm('Naozaj odstrániť túto fľašu aj s jej poznámkami?')">
                           <input type="hidden" name="id" value="<?= $bottle->id ?>">
                           <button type="submit" class="danger">Odstrániť</button>
                         </form>
