@@ -1,8 +1,13 @@
 <?php
+
 use App\Models\Bottle;
 
 /** @var \Framework\Support\LinkGenerator $link */
 /** @var \App\Models\Bottle[] $bottles */
+
+// Countries for the filter are taken from the bottles in the collection
+$countries = array_unique(array_map(fn($bottle) => $bottle->country, $bottles));
+sort($countries);
 ?>
 
 <main class="site-main site-main--app">
@@ -20,9 +25,9 @@ use App\Models\Bottle;
       <section class="filter-group">
         <h2>Kategória</h2>
         <ul class="category-list">
-          <li><a href="#" aria-current="true">Všetky</a></li>
+          <li><a href="#" data-category="" aria-current="true">Všetky</a></li>
           <?php foreach (Bottle::CATEGORIES as $category) { ?>
-            <li><a href="#"><?= e($category) ?></a></li>
+            <li><a href="#" data-category="<?= e($category) ?>"><?= e($category) ?></a></li>
           <?php } ?>
         </ul>
       </section>
@@ -30,28 +35,12 @@ use App\Models\Bottle;
       <section class="filter-group">
         <h2><label for="country">Krajina</label></h2>
         <select id="country" class="select">
-          <option>Všetky krajiny</option>
-          <option>Slovensko</option>
-          <option>Česko</option>
-          <option>Rakúsko</option>
+          <option value="">Všetky krajiny</option>
+          <?php foreach ($countries as $country) { ?>
+            <option><?= e($country) ?></option>
+          <?php } ?>
         </select>
       </section>
-
-      <section class="filter-group">
-        <h2>Ročník</h2>
-        <div class="year-range">
-          <label for="year-from" class="visually-hidden">Ročník od</label>
-          <input type="number" id="year-from" class="input" placeholder="od">
-          <span>až</span>
-          <label for="year-to" class="visually-hidden">Ročník do</label>
-          <input type="number" id="year-to" class="input" placeholder="do">
-        </div>
-      </section>
-
-      <label class="switch">
-        Len fľaše, ktoré mám doma
-        <input type="checkbox">
-      </label>
 
       <button type="button" class="btn-link filters-reset">Zrušiť filtre</button>
     </aside>
@@ -67,7 +56,7 @@ use App\Models\Bottle;
       <div class="page-head">
         <div class="page-title">
           <h1 id="collection-title">Moja zbierka</h1>
-          <p>Spolu: <?= count($bottles) ?></p>
+          <p id="bottle-count">Spolu: <?= count($bottles) ?></p>
         </div>
         <a href="<?= $link->url('collection.add') ?>" class="btn btn-primary">+ Pridať fľašu</a>
       </div>
@@ -77,19 +66,26 @@ use App\Models\Bottle;
           <caption class="visually-hidden">Zoznam fliaš v zbierke</caption>
           <thead>
             <tr>
-              <th scope="col">Názov</th>
+              <th scope="col"><button type="button" data-sort="name">Názov</button></th>
               <th scope="col" class="col-category">Kategória</th>
               <th scope="col">Krajina</th>
-              <th scope="col">Ročník</th>
-              <th scope="col">Kusov</th>
+              <th scope="col"><button type="button" data-sort="vintage">Ročník</button></th>
+              <th scope="col"><button type="button" data-sort="quantity">Kusov</button></th>
               <th scope="col">Kde je uložená</th>
-              <th scope="col">Hodnotenie</th>
+              <th scope="col"><button type="button" data-sort="rating">Hodnotenie</button></th>
               <th scope="col"><span class="visually-hidden">Akcie</span></th>
             </tr>
           </thead>
           <tbody>
             <?php foreach ($bottles as $bottle) { ?>
-              <tr>
+              <tr class="bottle-row"
+                data-name="<?= e($bottle->name) ?>"
+                data-producer="<?= e($bottle->producer) ?>"
+                data-category="<?= e($bottle->category) ?>"
+                data-country="<?= e($bottle->country) ?>"
+                data-vintage="<?= e($bottle->vintage) ?>"
+                data-quantity="<?= e($bottle->quantity) ?>"
+                data-rating="<?= e($bottle->rating ?? 0) ?>">
                 <td>
                   <a href="<?= $link->url('collection.edit', ['id' => $bottle->id]) ?>" class="bottle-name"><?= e($bottle->name) ?></a>
                   <span class="bottle-producer"><?= e($bottle->producer) ?></span>
@@ -136,3 +132,5 @@ use App\Models\Bottle;
 
   </div>
 </main>
+
+<script src="<?= $link->asset('js/collection.js') ?>"></script>

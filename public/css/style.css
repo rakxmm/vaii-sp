@@ -347,7 +347,6 @@ summary::-webkit-details-marker {
 }
 
 .filter-group,
-.switch,
 .filters-reset {
   margin-top: 20px;
 }
@@ -372,13 +371,6 @@ summary::-webkit-details-marker {
 
 .count {
   color: #666;
-}
-
-.year-range,
-.switch {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .collection {
@@ -484,6 +476,10 @@ summary::-webkit-details-marker {
 
 .bottle-table td {
   border-top: 1px solid #e2e2e8;
+}
+
+.bottle-table tr[hidden] {
+  display: none;
 }
 
 .bottle-name {
