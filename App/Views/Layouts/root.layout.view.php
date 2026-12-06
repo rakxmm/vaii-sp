@@ -4,12 +4,16 @@
 /** @var \Framework\Auth\AppUser $user */
 /** @var \Framework\Support\LinkGenerator $link */
 
-// Pages implemented as controller actions; used for the main menu and the page title
-$pages = [
-    $link->url('home.index') => 'Úvod',
-    $link->url('collection.index') => 'Moja zbierka',
-    $link->url('note.index') => 'Poznámky',
-];
+// Pages implemented as controller actions; used for the main menu and the page title.
+// The menu shows only pages the user may open (access itself is checked in the controllers).
+$pages = [$link->url('home.index') => 'Úvod'];
+if ($user->isLoggedIn()) {
+    $pages[$link->url('collection.index')] = 'Moja zbierka';
+    $pages[$link->url('note.index')] = 'Poznámky';
+    if ($user->isAdmin()) {
+        $pages[$link->url('admin.index')] = 'Správa';
+    }
+}
 $currentUrl = $link->url('index');
 $pageTitle = $pages[$currentUrl] ?? null;
 ?>
@@ -45,22 +49,30 @@ $pageTitle = $pages[$currentUrl] ?? null;
                     <li><a href="<?= e($url) ?>"<?= $url === $currentUrl ? ' aria-current="page"' : '' ?>><?= e($label) ?></a></li>
                 <?php } ?>
                 <li><a href="#">Udalosti</a></li>
-                <li><a href="#">Správa <span class="badge">len správca</span></a></li>
             </ul>
         </nav>
 
-        <details class="account">
-            <summary>
-                <span class="avatar" aria-hidden="true">MR</span>
-                <span class="account-name">Matúš</span>
-                <span class="chevron" aria-hidden="true">&#9662;</span>
-            </summary>
-            <ul class="dropdown">
-                <li><a href="#">Môj profil</a></li>
-                <li class="separator" aria-hidden="true"></li>
-                <li><a href="#" class="danger">Odhlásiť sa</a></li>
-            </ul>
-        </details>
+        <?php if ($user->isLoggedIn()) { ?>
+            <details class="account">
+                <summary>
+                    <span class="avatar" aria-hidden="true"><?= e(mb_substr($user->getName(), 0, 1)) ?></span>
+                    <span class="account-name"><?= e($user->getName()) ?></span>
+                    <span class="chevron" aria-hidden="true">&#9662;</span>
+                </summary>
+                <ul class="dropdown">
+                    <li>
+                        <form method="post" action="<?= $link->url('auth.logout') ?>">
+                            <button type="submit" class="danger">Odhlásiť sa</button>
+                        </form>
+                    </li>
+                </ul>
+            </details>
+        <?php } else { ?>
+            <div class="account account-links">
+                <a href="<?= $link->url('auth.login') ?>" class="btn">Prihlásiť sa</a>
+                <a href="<?= $link->url('auth.register') ?>" class="btn btn-primary">Registrovať</a>
+            </div>
+        <?php } ?>
     </div>
 </header>
 

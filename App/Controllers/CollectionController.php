@@ -17,25 +17,20 @@ use Framework\Http\Responses\Response;
 class CollectionController extends BaseController
 {
     /**
-     * Authorizes controller actions based on the specified action name.
-     *
-     * Login is not implemented yet, so all actions are authorized unconditionally.
-     *
-     * @param string $action The action name to authorize.
-     * @return bool Returns true, allowing all actions.
+     * The collection is available only to logged-in users.
      */
     public function authorize(Request $request, string $action): bool
     {
-        return true;
+        return $this->user->isLoggedIn();
     }
 
     /**
-     * Displays the list of bottles loaded from the database.
+     * Displays the bottles of the logged-in user.
      */
     public function index(Request $request): Response
     {
         return $this->html([
-            'bottles' => Bottle::getAll(orderBy: '`name`'),
+            'bottles' => Bottle::getAll('`userId` = ?', [$this->user->getId()], '`name`'),
         ]);
     }
 
@@ -66,6 +61,7 @@ class CollectionController extends BaseController
 
         $bottle = $request->value('id') ? $this->findBottle($request) : new Bottle();
         $bottle->setFromRequest($request);
+        $bottle->userId = $this->user->getId();
         $rating = $request->value('rating');
         $bottle->rating = $rating ? (int)$rating : null;
         $bottle->save();
@@ -87,10 +83,13 @@ class CollectionController extends BaseController
         return $this->redirect($this->url('collection.index'));
     }
 
+    /**
+     * Loads the bottle from ?id=... Another user's bottle behaves as if it did not exist.
+     */
     private function findBottle(Request $request): Bottle
     {
         $bottle = Bottle::getOne($request->value('id'));
-        if ($bottle === null) {
+        if ($bottle === null || $bottle->userId !== $this->user->getId()) {
             throw new HttpException(404, 'Fľaša sa nenašla.');
         }
         return $bottle;

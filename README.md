@@ -89,4 +89,19 @@ Aplikácia beží na frameworku [Vaííčko](https://github.com/thevajko/vaiicko
 - **PHP server:** v koreni repozitára spustiť `php -S localhost:8000 -t public` a otvoriť <http://localhost:8000/>.
 - **Docker:** v priečinku `docker` spustiť `docker compose up` a otvoriť <http://localhost/>.
 
-Stránky: úvod (`?c=home`) a moja zbierka (`?c=collection`).
+Stránky: úvod (`?c=home`), prihlásenie (`?c=auth&a=login`), registrácia (`?c=auth&a=register`), moja zbierka (`?c=collection`), poznámky (`?c=note`) a správa (`?c=admin`, len správca).
+
+Ak už databáza v Dockeri existuje zo starších úloh, treba ju vytvoriť nanovo (`docker compose down -v` a potom `docker compose up`), aby sa naimportovali aktuálne skripty z `docker/sql`.
+
+## Testovacie účty
+
+Účty sa vytvoria automaticky pri prvom spustení databázy (skript `docker/sql/00_users.sql`).
+
+| Rola | Meno | Heslo |
+|---|---|---|
+| Správca | `adm` | `adm` |
+| Registrovaný používateľ | `usr` | `usr` |
+
+- Neprihlásený návštevník vidí len úvodnú stránku a môže sa prihlásiť alebo zaregistrovať.
+- Používateľ vidí a upravuje iba svoje fľaše a poznámky k nim (testovací používateľ má 4 fľaše, správca 2).
+- Stránku Správa (zoznam používateľov) otvorí iba správca.

@@ -3,71 +3,79 @@
 namespace App\Controllers;
 
 use App\Configuration;
-use Exception;
+use App\Models\User;
 use Framework\Core\BaseController;
+use Framework\Http\HttpException;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
-use Framework\Http\Responses\ViewResponse;
 
 /**
  * Class AuthController
- *
- * This controller handles authentication actions such as login, logout, and redirection to the login page. It manages
- * user sessions and interactions with the authentication system.
+ * Login, registration and logout of users.
  *
  * @package App\Controllers
  */
 class AuthController extends BaseController
 {
-    /**
-     * Redirects to the login page.
-     *
-     * This action serves as the default landing point for the authentication section of the application, directing
-     * users to the login URL specified in the configuration.
-     *
-     * @return Response The response object for the redirection to the login page.
-     */
     public function index(Request $request): Response
     {
         return $this->redirect(Configuration::LOGIN_URL);
     }
 
     /**
-     * Authenticates a user and processes the login request.
-     *
-     * This action handles user login attempts. If the login form is submitted, it attempts to authenticate the user
-     * with the provided credentials. Upon successful login, the user is redirected to the admin dashboard.
-     * If authentication fails, an error message is displayed on the login page.
-     *
-     * @return Response The response object which can either redirect on success or render the login view with
-     *                  an error message on failure.
-     * @throws Exception If the parameter for the URL generator is invalid throws an exception.
+     * Shows the login form and logs the user in after it is sent.
      */
     public function login(Request $request): Response
     {
-        $logged = null;
-        if ($request->hasValue('submit')) {
-            $logged = $this->app->getAuthenticator()->login($request->value('username'), $request->value('password'));
-            if ($logged) {
-                return $this->redirect($this->url("admin.index"));
+        $message = null;
+        if ($request->isPost()) {
+            if ($this->app->getAuthenticator()->login($request->value('username'), $request->value('password'))) {
+                return $this->redirect($this->url('collection.index'));
             }
+            $message = 'Nesprávne meno alebo heslo.';
         }
 
-        $message = $logged === false ? 'Bad username or password' : null;
-        return $this->html(compact("message"));
+        return $this->html(['message' => $message, 'username' => $request->value('username')]);
     }
 
     /**
-     * Logs out the current user.
-     *
-     * This action terminates the user's session and redirects them to a view. It effectively clears any authentication
-     * tokens or session data associated with the user.
-     *
-     * @return ViewResponse The response object that renders the logout view.
+     * Shows the registration form, creates a new user and logs them in.
+     */
+    public function register(Request $request): Response
+    {
+        $message = null;
+        if ($request->isPost()) {
+            $username = trim($request->value('username') ?? '');
+            $password = $request->value('password') ?? '';
+
+            if ($username === '' || $password === '') {
+                $message = 'Vyplň meno aj heslo.';
+            } elseif (User::getCount('`username` = ?', [$username]) > 0) {
+                $message = 'Toto meno už niekto používa.';
+            } else {
+                $user = new User();
+                $user->username = $username;
+                $user->password = password_hash($password, PASSWORD_DEFAULT);
+                $user->save();
+
+                $this->app->getAuthenticator()->login($username, $password);
+                return $this->redirect($this->url('collection.index'));
+            }
+        }
+
+        return $this->html(['message' => $message, 'username' => $request->value('username')]);
+    }
+
+    /**
+     * Logs the user out and returns to the home page.
      */
     public function logout(Request $request): Response
     {
+        if (!$request->isPost()) {
+            throw new HttpException(405);
+        }
+
         $this->app->getAuthenticator()->logout();
-        return $this->html();
+        return $this->redirect($this->url('home.index'));
     }
 }

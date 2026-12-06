@@ -506,6 +506,21 @@ summary::-webkit-details-marker {
   color: #666;
 }
 
+/* Login and registration */
+.account-links {
+  display: flex;
+  gap: 8px;
+}
+
+.auth-form {
+  max-width: 360px;
+  grid-template-columns: 1fr;
+}
+
+.form-error {
+  color: #d0312d;
+}
+
 /* Bottle form */
 .form-title {
   margin-bottom: 20px;

@@ -11,27 +11,31 @@ use Framework\Http\Responses\Response;
 
 /**
  * Class NoteController
- * Handles CRUD over tasting notes. Every note belongs to one bottle.
+ * Handles CRUD over tasting notes. Every note belongs to one bottle, so a user works only with notes of own bottles.
  *
  * @package App\Controllers
  */
 class NoteController extends BaseController
 {
     /**
-     * Login is not implemented yet.
+     * Notes are available only to logged-in users.
      */
     public function authorize(Request $request, string $action): bool
     {
-        return true;
+        return $this->user->isLoggedIn();
     }
 
     /**
-     * Displays all notes, newest first.
+     * Displays notes of the user's bottles, newest first.
      */
     public function index(Request $request): Response
     {
         return $this->html([
-            'notes' => Note::getAll(orderBy: '`date` DESC'),
+            'notes' => Note::getAll(
+                '`bottleId` IN (SELECT `id` FROM `bottles` WHERE `userId` = ?)',
+                [$this->user->getId()],
+                '`date` DESC'
+            ),
         ]);
     }
 
@@ -44,10 +48,7 @@ class NoteController extends BaseController
         $note->bottleId = (int)$request->value('bottleId');
         $note->date = date('Y-m-d');
 
-        return $this->html([
-            'note' => $note,
-            'bottles' => Bottle::getAll(orderBy: '`name`')
-            ], 'form');
+        return $this->html(['note' => $note, 'bottles' => $this->myBottles()], 'form');
     }
 
     /**
@@ -55,10 +56,7 @@ class NoteController extends BaseController
      */
     public function edit(Request $request): Response
     {
-        return $this->html([
-            'note' => $this->findNote($request),
-            'bottles' => Bottle::getAll(orderBy: '`name`')
-            ], 'form');
+        return $this->html(['note' => $this->findNote($request), 'bottles' => $this->myBottles()], 'form');
     }
 
     /**
@@ -72,6 +70,11 @@ class NoteController extends BaseController
 
         $note = $request->value('id') ? $this->findNote($request) : new Note();
         $note->setFromRequest($request);
+
+        // The bottle id comes from the form, so it must be checked too
+        if (!$this->isMyBottle($note->bottleId)) {
+            throw new HttpException(403);
+        }
         $note->save();
 
         return $this->redirect($this->url('note.index'));
@@ -91,12 +94,25 @@ class NoteController extends BaseController
         return $this->redirect($this->url('note.index'));
     }
 
+    /**
+     * Loads the note from ?id=... A note of another user's bottle behaves as if it did not exist.
+     */
     private function findNote(Request $request): Note
     {
         $note = Note::getOne($request->value('id'));
-        if ($note === null) {
+        if ($note === null || !$this->isMyBottle($note->bottleId)) {
             throw new HttpException(404, 'Poznámka sa nenašla.');
         }
         return $note;
+    }
+
+    private function isMyBottle(?int $bottleId): bool
+    {
+        return Bottle::getOne($bottleId)?->userId === $this->user->getId();
+    }
+
+    private function myBottles(): array
+    {
+        return Bottle::getAll('`userId` = ?', [$this->user->getId()], '`name`');
     }
 }
