@@ -12,9 +12,9 @@ Aplikácia je určená domácim nadšencom, ktorí zbierajú víno alebo destil�
 
 ## Role v projekte
 
-- **Návštevník (neprihlásený používateľ)** – môže si pozrieť úvodnú stránku s ukážkou aplikácie a verejne zdieľané degustačné udalosti. Nemá prístup k žiadnym osobným údajom a môže sa zaregistrovať alebo prihlásiť.
-- **Registrovaný používateľ** – spravuje vlastnú zbierku fliaš, píše degustačné poznámky, plánuje degustačné udalosti a vidí iba svoje údaje. Zodpovedá za obsah, ktorý vytvorí.
-- **Správca** – spravuje číselník kategórií nápojov (napr. červené víno, whisky, rum), môže upraviť alebo odstrániť nevhodný verejný obsah a spravovať používateľské účty.
+- **Návštevník (neprihlásený používateľ)** - môže si pozrieť úvodnú stránku s ukážkou aplikácie a verejne zdieľané degustačné udalosti. Nemá prístup k žiadnym osobným údajom a môže sa zaregistrovať alebo prihlásiť.
+- **Registrovaný používateľ** - spravuje vlastnú zbierku fliaš, píše degustačné poznámky, plánuje degustačné udalosti a vidí iba svoje údaje. Zodpovedá za obsah, ktorý vytvorí.
+- **Správca** - spravuje číselník kategórií nápojov (napr. červené víno, whisky, rum), môže upraviť alebo odstrániť nevhodný verejný obsah a spravovať používateľské účty.
 
 ## Prípady použitia podľa rolí
 
@@ -39,30 +39,30 @@ Aplikácia je určená domácim nadšencom, ktorí zbierajú víno alebo destil�
 
 ## Plánované entity
 
-- **Používateľ** – účet v systéme. Atribúty: e-mail, meno, heslo (hash), rola, dátum registrácie. Vlastní fľaše, poznámky a udalosti.
-- **Kategória** – typ nápoja. Atribúty: názov, popis. Zaraďuje fľaše do skupín.
-- **Fľaša** – položka v zbierke používateľa. Atribúty: názov, výrobca, krajina pôvodu, ročník, počet kusov, miesto uloženia, nákupná cena, fotografia. Patrí jednému používateľovi a jednej kategórii.
-- **Degustačná poznámka** – záznam o ochutnaní fľaše. Atribúty: dátum, hodnotenie (1–5), opis chuti, vhodné jedlo. Patrí jednej fľaši a jej autorovi.
-- **Degustačná udalosť** – naplánované alebo uskutočnené posedenie. Atribúty: názov, dátum, miesto, popis, príznak verejnosti. Patrí organizátorovi a obsahuje viacero fliaš.
+- **Používateľ** - účet v systéme. Atribúty: e-mail, meno, heslo (hash), rola, dátum registrácie. Vlastní fľaše, poznámky a udalosti.
+- **Kategória** - typ nápoja. Atribúty: názov, popis. Zaraďuje fľaše do skupín.
+- **Fľaša** - položka v zbierke používateľa. Atribúty: názov, výrobca, krajina pôvodu, ročník, počet kusov, miesto uloženia, nákupná cena, fotografia. Patrí jednému používateľovi a jednej kategórii.
+- **Degustačná poznámka** - záznam o ochutnaní fľaše. Atribúty: dátum, hodnotenie (1-5), opis chuti, vhodné jedlo. Patrí jednej fľaši a jej autorovi.
+- **Degustačná udalosť** - naplánované alebo uskutočnené posedenie. Atribúty: názov, dátum, miesto, popis, príznak verejnosti. Patrí organizátorovi a obsahuje viacero fliaš.
 
 ## Vzťahy medzi entitami
 
-- **Používateľ – Fľaša (1:N):** používateľ vlastní viac fliaš, každá fľaša patrí jednému používateľovi.
-- **Kategória – Fľaša (1:N):** do jednej kategórie patrí viac fliaš, každá fľaša má jednu kategóriu.
-- **Fľaša – Degustačná poznámka (1:N):** k jednej fľaši môže vzniknúť viac poznámok (napr. pri rôznych ochutnaniach).
-- **Používateľ – Degustačná udalosť (1:N):** používateľ organizuje viac udalostí.
-- **Degustačná udalosť – Fľaša (M:N):** na jednej udalosti sa otvára viac fliaš a tá istá fľaša sa môže objaviť na viacerých udalostiach.
+- **Používateľ - Fľaša (1:N):** používateľ vlastní viac fliaš, každá fľaša patrí jednému používateľovi.
+- **Kategória - Fľaša (1:N):** do jednej kategórie patrí viac fliaš, každá fľaša má jednu kategóriu.
+- **Fľaša - Degustačná poznámka (1:N):** k jednej fľaši môže vzniknúť viac poznámok (napr. pri rôznych ochutnaniach).
+- **Používateľ - Degustačná udalosť (1:N):** používateľ organizuje viac udalostí.
+- **Degustačná udalosť - Fľaša (M:N):** na jednej udalosti sa otvára viac fliaš a tá istá fľaša sa môže objaviť na viacerých udalostiach.
 
 ## Hlavné stránky aplikácie
 
-1. **Úvodná stránka** – predstavenie aplikácie, odkazy na registráciu a prihlásenie, výber verejných udalostí.
-2. **Registrácia a prihlásenie** – vytvorenie účtu a prístup do súkromnej časti.
-3. **Moja zbierka** – zoznam fliaš používateľa s filtrovaním a stránkovaním bez opätovného načítania stránky.
-4. **Detail fľaše / formulár fľaše** – zobrazenie, pridanie a úprava fľaše spolu s jej degustačnými poznámkami.
-5. **Degustačné udalosti** – zoznam vlastných a verejných udalostí s možnosťou vytvorenia novej.
-6. **Detail udalosti** – zoznam fliaš na udalosti, pridávanie fliaš a zapisovanie hodnotení po akcii.
-7. **Správa kategórií a používateľov** – stránka pre správcu (len pre rolu správca).
-8. **Profil používateľa** – úprava osobných údajov.
+1. **Úvodná stránka** - predstavenie aplikácie, odkazy na registráciu a prihlásenie, výber verejných udalostí.
+2. **Registrácia a prihlásenie** - vytvorenie účtu a prístup do súkromnej časti.
+3. **Moja zbierka** - zoznam fliaš používateľa s filtrovaním a stránkovaním bez opätovného načítania stránky.
+4. **Detail fľaše / formulár fľaše** - zobrazenie, pridanie a úprava fľaše spolu s jej degustačnými poznámkami.
+5. **Degustačné udalosti** - zoznam vlastných a verejných udalostí s možnosťou vytvorenia novej.
+6. **Detail udalosti** - zoznam fliaš na udalosti, pridávanie fliaš a zapisovanie hodnotení po akcii.
+7. **Správa kategórií a používateľov** - stránka pre správcu (len pre rolu správca).
+8. **Profil používateľa** - úprava osobných údajov.
 
 ## Rozdelenie funkcionality
 
@@ -80,7 +80,7 @@ Aplikácia je určená domácim nadšencom, ktorí zbierajú víno alebo destil�
 - in-place editovanie hodnotenia priamo v zozname,
 - štatistiky zbierky (celková hodnota, najlepšie hodnotené fľaše, rozdelenie podľa krajín),
 - zdieľanie udalosti odkazom a pozvánky pre ďalších používateľov,
-- zoznam „na dokúpenie“ (wishlist).
+- zoznam "na dokúpenie" (wishlist).
 
 ## Spustenie
 
@@ -89,7 +89,7 @@ Aplikácia beží na frameworku [Vaííčko](https://github.com/thevajko/vaiicko
 - **PHP server:** v koreni repozitára spustiť `php -S localhost:8000 -t public` a otvoriť <http://localhost:8000/>.
 - **Docker:** v priečinku `docker` spustiť `docker compose up` a otvoriť <http://localhost/>.
 
-Stránky: úvod (`?c=home`), prihlásenie (`?c=auth&a=login`), registrácia (`?c=auth&a=register`), moja zbierka (`?c=collection`), poznámky (`?c=note`) a správa (`?c=admin`, len správca).
+Stránky: úvod (`?c=home`), prihlásenie (`?c=auth&a=login`), registrácia (`?c=auth&a=register`), moja zbierka (`?c=collection`), poznámky (`?c=note`), kategórie (`?c=category`, len správca) a správa používateľov (`?c=admin`, len správca).
 
 Ak už databáza v Dockeri existuje zo starších úloh, treba ju vytvoriť nanovo (`docker compose down -v` a potom `docker compose up`), aby sa naimportovali aktuálne skripty z `docker/sql`.
 
@@ -104,4 +104,4 @@ Ak už databáza v Dockeri existuje zo starších úloh, treba ju vytvoriť nano
 
 - Neprihlásený návštevník vidí len úvodnú stránku a môže sa prihlásiť alebo zaregistrovať.
 - Používateľ vidí a upravuje iba svoje fľaše a poznámky k nim (testovací používateľ má 4 fľaše, správca 2).
-- Stránku Správa (zoznam používateľov) otvorí iba správca.
+- Stránky Kategórie (pridanie, úprava a odstránenie kategórií) a Správa (zoznam používateľov) otvorí iba správca. Kategóriu, do ktorej patria fľaše, nemožno odstrániť.

@@ -16,8 +16,13 @@ class DbAuthenticator extends SessionAuthenticator
 {
     protected function authenticate(string $username, string $password): ?IIdentity
     {
-        $user = User::getAll('`username` = ?', [$username])[0] ?? null;
-        if ($user === null || !password_verify($password, $user->password)) {
+        $users = User::getAll('`username` = ?', [$username]);
+        if (count($users) === 0) {
+            return null;
+        }
+
+        $user = $users[0];
+        if (!password_verify($password, $user->password)) {
             return null;
         }
 

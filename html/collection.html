@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My collection | Cellar Sommelier</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-logo" aria-hidden="true">LOGO</span>
+        <span>Cellar Sommelier</span>
+      </a>
+
+      <input type="checkbox" id="nav-toggle" class="toggle-input" aria-label="Menu">
+      <label for="nav-toggle" class="nav-toggle">&#9776;</label>
+
+      <nav class="main-nav" aria-label="Main menu">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="collection.html" aria-current="page">My collection</a></li>
+          <li><a href="#">Events</a></li>
+          <li><a href="#">Administration <span class="badge">admin only</span></a></li>
+        </ul>
+      </nav>
+
+      <details class="account">
+        <summary>
+          <span class="avatar" aria-hidden="true">MR</span>
+          <span class="account-name">Matúš</span>
+          <span class="chevron" aria-hidden="true">&#9662;</span>
+        </summary>
+        <ul class="dropdown">
+          <li><a href="#">My profile</a></li>
+          <li class="separator" aria-hidden="true"></li>
+          <li><a href="#" class="danger">Log out</a></li>
+        </ul>
+      </details>
+    </div>
+  </header>
+
+  <main class="site-main site-main--app">
+    <div class="collection-layout">
+
+      <input type="checkbox" id="filters-toggle" class="toggle-input">
+      <label for="filters-toggle" class="filters-toggle btn">Filters (3)</label>
+
+      <aside class="filters" aria-label="Collection filters">
+        <form role="search" action="#">
+          <label for="search" class="visually-hidden">Search by name or producer</label>
+          <input type="search" id="search" class="input" placeholder="Search by name or producer">
+        </form>
+
+        <section class="filter-group">
+          <h2>Category</h2>
+          <ul class="category-list">
+            <li><a href="#">All <span class="count">48</span></a></li>
+            <li><a href="#" aria-current="true">Red wine <span class="count">18</span></a></li>
+            <li><a href="#">White wine <span class="count">14</span></a></li>
+            <li><a href="#">Rosé wine <span class="count">3</span></a></li>
+            <li><a href="#">Whisky <span class="count">7</span></a></li>
+            <li><a href="#">Rum <span class="count">4</span></a></li>
+            <li><a href="#">Other <span class="count">2</span></a></li>
+          </ul>
+        </section>
+
+        <section class="filter-group">
+          <h2><label for="country">Country</label></h2>
+          <select id="country" class="select">
+            <option>All countries</option>
+            <option>Slovakia</option>
+            <option>France</option>
+            <option>Spain</option>
+            <option>Italy</option>
+          </select>
+        </section>
+
+        <section class="filter-group">
+          <h2>Vintage</h2>
+          <div class="year-range">
+            <label for="year-from" class="visually-hidden">Vintage from</label>
+            <input type="number" id="year-from" class="input" value="2015" min="1900" max="2026">
+            <span>to</span>
+            <label for="year-to" class="visually-hidden">Vintage to</label>
+            <input type="number" id="year-to" class="input" value="2020" min="1900" max="2026">
+          </div>
+        </section>
+
+        <section class="filter-group">
+          <h2>Minimum rating</h2>
+          <div class="rating" role="group" aria-label="Minimum rating 3 out of 5">
+            <button type="button" class="is-on" aria-label="1 star">&#9733;</button>
+            <button type="button" class="is-on" aria-label="2 stars">&#9733;</button>
+            <button type="button" class="is-on" aria-label="3 stars">&#9733;</button>
+            <button type="button" aria-label="4 stars">&#9733;</button>
+            <button type="button" aria-label="5 stars">&#9733;</button>
+          </div>
+        </section>
+
+        <label class="switch">
+          Only bottles I have at home
+          <input type="checkbox" checked>
+        </label>
+
+        <button type="button" class="btn-link filters-reset">Reset filters</button>
+      </aside>
+
+      <section class="collection" aria-labelledby="collection-title">
+        <nav class="breadcrumbs" aria-label="Breadcrumbs">
+          <ol>
+            <li><a href="index.html">Home</a></li>
+            <li><span aria-current="page">My collection</span></li>
+          </ol>
+        </nav>
+
+        <div class="page-head">
+          <div class="page-title">
+            <h1 id="collection-title">My collection</h1>
+            <p>18 of 48 bottles</p>
+          </div>
+          <a href="#" class="btn btn-primary">+ Add bottle</a>
+        </div>
+
+        <dl class="stats">
+          <div class="stat">
+            <dt>Total bottles</dt>
+            <dd>48</dd>
+          </div>
+          <div class="stat">
+            <dt>Collection value</dt>
+            <dd>1 240 €</dd>
+          </div>
+          <div class="stat">
+            <dt>Top rated</dt>
+            <dd>Skalický rubín</dd>
+          </div>
+          <div class="stat">
+            <dt>Most common country</dt>
+            <dd>Slovakia</dd>
+          </div>
+        </dl>
+
+        <div class="chips">
+          <span>Filters:</span>
+          <button type="button" class="chip" aria-label="Remove filter Red wine">Red wine <span aria-hidden="true">&times;</span></button>
+          <button type="button" class="chip" aria-label="Remove filter Vintage 2015 to 2020">Vintage 2015 to 2020 <span aria-hidden="true">&times;</span></button>
+          <button type="button" class="chip" aria-label="Remove filter At home">At home <span aria-hidden="true">&times;</span></button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="bottle-table">
+            <caption class="visually-hidden">List of bottles in the collection</caption>
+            <thead>
+              <tr>
+                <th scope="col"><button type="button">Name &#9662;</button></th>
+                <th scope="col" class="col-category"><button type="button">Category</button></th>
+                <th scope="col"><button type="button">Country</button></th>
+                <th scope="col"><button type="button">Vintage</button></th>
+                <th scope="col"><button type="button">Quantity</button></th>
+                <th scope="col">Storage location</th>
+                <th scope="col"><button type="button">Rating</button></th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <a href="#" class="bottle-name">Frankovka modrá</a>
+                  <span class="bottle-producer">Prietrž Winery</span>
+                </td>
+                <td class="col-category" data-label="Category">Red wine</td>
+                <td data-label="Country">Slovakia</td>
+                <td data-label="Vintage">2018</td>
+                <td data-label="Quantity">3</td>
+                <td data-label="Storage location">Cellar, shelf A2</td>
+                <td data-label="Rating">
+                  <div class="rating" role="group" aria-label="Rating 4 out of 5">
+                    <button type="button" class="is-on" aria-label="1 star">&#9733;</button>
+                    <button type="button" class="is-on" aria-label="2 stars">&#9733;</button>
+                    <button type="button" class="is-on" aria-label="3 stars">&#9733;</button>
+                    <button type="button" class="is-on" aria-label="4 stars">&#9733;</button>
+                    <button type="button" aria-label="5 stars">&#9733;</button>
+                  </div>
+                </td>
+                <td class="cell-actions">
+                  <details class="row-menu" name="row-menu">
+                    <summary aria-label="Actions for bottle Frankovka modrá">&#8943;</summary>
+                    <ul class="dropdown">
+                      <li><a href="#">Edit</a></li>
+                      <li><a href="#">Add note</a></li>
+                      <li><a href="#">Add to event</a></li>
+                      <li class="separator" aria-hidden="true"></li>
+                      <li><button type="button" class="danger">Delete</button></li>
+                    </ul>
+                  </details>
+                  <a href="#" class="row-open" aria-label="Open details of bottle Frankovka modrá">&#8250;</a>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="#" class="bottle-name">Skalický rubín</a>
+                  <span class="bottle-producer">Skalica Winery</span>
+                </td>
+                <td class="col-category" data-label="Category">Red wine</td>
+                <td data-label="Country">Slovakia</td>
+                <td data-label="Vintage">2016</td>
+                <td data-label="Quantity">1</td>
+                <td data-label="Storage location">Cellar, shelf B1</td>
+                <td data-label="Rating">
+                  <div class="rating" role="group" aria-label="Rating 5 out of 5">
+                    <button type="button" class="is-on" aria-label="1 star">&#9733;</button>
+                    <button type="button" class="is-on" aria-label="2 stars">&#9733;</button>
+                    <button type="button" class="is-on" aria-label="3 stars">&#9733;</button>
+                    <button type="button" class="is-on" aria-label="4 stars">&#9733;</button>
+                    <button type="button" class="is-on" aria-label="5 stars">&#9733;</button>
+                  </div>
+                </td>
+                <td class="cell-actions">
+                  <details class="row-menu" name="row-menu">
+                    <summary aria-label="Actions for bottle Skalický rubín">&#8943;</summary>
+                    <ul class="dropdown">
+                      <li><a href="#">Edit</a></li>
+                      <li><a href="#">Add note</a></li>
+                      <li><a href="#">Add to event</a></li>
+                      <li class="separator" aria-hidden="true"></li>
+                      <li><button type="button" class="danger">Delete</button></li>
+                    </ul>
+                  </details>
+                  <a href="#" class="row-open" aria-label="Open details of bottle Skalický rubín">&#8250;</a>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="#" class="bottle-name">Modrý Portugal</a>
+                  <span class="bottle-producer">Radošovce Winery</span>
+                </td>
+                <td class="col-category" data-label="Category">Red wine</td>
+                <td data-label="Country">Slovakia</td>
+                <td data-label="Vintage">2017</td>
+                <td data-label="Quantity">2</td>
+                <td data-label="Storage location">Living room, display cabinet</td>
+                <td data-label="Rating">
+                  <span class="rating-empty">not rated yet</span>
+                </td>
+                <td class="cell-actions">
+                  <details class="row-menu" name="row-menu">
+                    <summary aria-label="Actions for bottle Modrý Portugal">&#8943;</summary>
+                    <ul class="dropdown">
+                      <li><a href="#">Edit</a></li>
+                      <li><a href="#">Add note</a></li>
+                      <li><a href="#">Add to event</a></li>
+                      <li class="separator" aria-hidden="true"></li>
+                      <li><button type="button" class="danger">Delete</button></li>
+                    </ul>
+                  </details>
+                  <a href="#" class="row-open" aria-label="Open details of bottle Modrý Portugal">&#8250;</a>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="#" class="bottle-name">Svätovavrinecké</a>
+                  <span class="bottle-producer">Holíč Winery</span>
+                </td>
+                <td class="col-category" data-label="Category">Red wine</td>
+                <td data-label="Country">Slovakia</td>
+                <td data-label="Vintage">2019</td>
+                <td data-label="Quantity">6</td>
+                <td data-label="Storage location">Cellar, shelf A1</td>
+                <td data-label="Rating">
+                  <div class="rating" role="group" aria-label="Rating 3 out of 5">
+                    <button type="button" class="is-on" aria-label="1 star">&#9733;</button>
+                    <button type="button" class="is-on" aria-label="2 stars">&#9733;</button>
+                    <button type="button" class="is-on" aria-label="3 stars">&#9733;</button>
+                    <button type="button" aria-label="4 stars">&#9733;</button>
+                    <button type="button" aria-label="5 stars">&#9733;</button>
+                  </div>
+                </td>
+                <td class="cell-actions">
+                  <details class="row-menu" name="row-menu">
+                    <summary aria-label="Actions for bottle Svätovavrinecké">&#8943;</summary>
+                    <ul class="dropdown">
+                      <li><a href="#">Edit</a></li>
+                      <li><a href="#">Add note</a></li>
+                      <li><a href="#">Add to event</a></li>
+                      <li class="separator" aria-hidden="true"></li>
+                      <li><button type="button" class="danger">Delete</button></li>
+                    </ul>
+                  </details>
+                  <a href="#" class="row-open" aria-label="Open details of bottle Svätovavrinecké">&#8250;</a>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="#" class="bottle-name">Rulandské modré</a>
+                  <span class="bottle-producer">Vrádište Winery</span>
+                </td>
+                <td class="col-category" data-label="Category">Red wine</td>
+                <td data-label="Country">Slovakia</td>
+                <td data-label="Vintage">2020</td>
+                <td data-label="Quantity">2</td>
+                <td data-label="Storage location">Cellar, shelf B3</td>
+                <td data-label="Rating">
+                  <div class="rating" role="group" aria-label="Rating 4 out of 5">
+                    <button type="button" class="is-on" aria-label="1 star">&#9733;</button>
+                    <button type="button" class="is-on" aria-label="2 stars">&#9733;</button>
+                    <button type="button" class="is-on" aria-label="3 stars">&#9733;</button>
+                    <button type="button" class="is-on" aria-label="4 stars">&#9733;</button>
+                    <button type="button" aria-label="5 stars">&#9733;</button>
+                  </div>
+                </td>
+                <td class="cell-actions">
+                  <details class="row-menu" name="row-menu">
+                    <summary aria-label="Actions for bottle Rulandské modré">&#8943;</summary>
+                    <ul class="dropdown">
+                      <li><a href="#">Edit</a></li>
+                      <li><a href="#">Add note</a></li>
+                      <li><a href="#">Add to event</a></li>
+                      <li class="separator" aria-hidden="true"></li>
+                      <li><button type="button" class="danger">Delete</button></li>
+                    </ul>
+                  </details>
+                  <a href="#" class="row-open" aria-label="Open details of bottle Rulandské modré">&#8250;</a>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="#" class="bottle-name">Dunaj</a>
+                  <span class="bottle-producer">Kopčany Winery</span>
+                </td>
+                <td class="col-category" data-label="Category">Red wine</td>
+                <td data-label="Country">Slovakia</td>
+                <td data-label="Vintage">2015</td>
+                <td data-label="Quantity">1</td>
+                <td data-label="Storage location">Kitchen, upper cabinet</td>
+                <td data-label="Rating">
+                  <div class="rating" role="group" aria-label="Rating 2 out of 5">
+                    <button type="button" class="is-on" aria-label="1 star">&#9733;</button>
+                    <button type="button" class="is-on" aria-label="2 stars">&#9733;</button>
+                    <button type="button" aria-label="3 stars">&#9733;</button>
+                    <button type="button" aria-label="4 stars">&#9733;</button>
+                    <button type="button" aria-label="5 stars">&#9733;</button>
+                  </div>
+                </td>
+                <td class="cell-actions">
+                  <details class="row-menu" name="row-menu">
+                    <summary aria-label="Actions for bottle Dunaj">&#8943;</summary>
+                    <ul class="dropdown">
+                      <li><a href="#">Edit</a></li>
+                      <li><a href="#">Add note</a></li>
+                      <li><a href="#">Add to event</a></li>
+                      <li class="separator" aria-hidden="true"></li>
+                      <li><button type="button" class="danger">Delete</button></li>
+                    </ul>
+                  </details>
+                  <a href="#" class="row-open" aria-label="Open details of bottle Dunaj">&#8250;</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pager">
+          <p>Showing 1 to 6 of 18</p>
+          <nav aria-label="Pagination">
+            <ul>
+              <li><a aria-disabled="true" aria-label="Previous page">&#8249;</a></li>
+              <li><a href="#" aria-current="page">1</a></li>
+              <li><a href="#">2</a></li>
+              <li><a href="#">3</a></li>
+              <li><a href="#" aria-label="Next page">&#8250;</a></li>
+            </ul>
+          </nav>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>&copy; 2026 Cellar Sommelier</p>
+      <nav aria-label="Additional links">
+        <ul>
+          <li><a href="#">About</a></li>
+          <li><a href="#">Contact</a></li>
+          <li><a href="#">Terms of use</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+
+</body>
+</html>

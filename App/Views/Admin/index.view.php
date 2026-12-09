@@ -4,42 +4,39 @@
 /** @var \App\Models\User[] $users */
 ?>
 
-<main class="site-main">
-  <div class="container">
-    <div class="subbar">
-      <nav class="breadcrumbs" aria-label="Omrvinková navigácia">
-        <ol>
-          <li><a href="<?= $link->url('home.index') ?>">Domov</a></li>
-          <li><span aria-current="page">Správa</span></li>
-        </ol>
-      </nav>
-    </div>
+<main class="container">
+  <div class="page-head">
+    <h1>Users</h1>
+    <a href="<?= $link->url('admin.add') ?>" class="btn btn-primary">+ Add user</a>
+  </div>
+  <p class="muted">Total: <?= count($users) ?></p>
 
-    <div class="page-head">
-      <div class="page-title">
-        <h1>Používatelia</h1>
-        <p>Spolu: <?= count($users) ?></p>
-      </div>
-    </div>
-
-    <div class="table-wrap">
-      <table class="bottle-table">
-        <caption class="visually-hidden">Zoznam používateľov</caption>
-        <thead>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Role</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <?php foreach ($users as $account) { ?>
           <tr>
-            <th scope="col">Meno</th>
-            <th scope="col">Rola</th>
+            <td><?= e($account->username) ?></td>
+            <td>
+              <?php if ($account->isAdmin()) { ?>
+                administrator
+              <?php } else { ?>
+                user
+              <?php } ?>
+            </td>
+            <td class="actions">
+              <a href="<?= $link->url('admin.edit', ['id' => $account->id]) ?>">Edit</a>
+            </td>
           </tr>
-        </thead>
-        <tbody>
-          <?php foreach ($users as $account) { ?>
-            <tr>
-              <td><?= e($account->username) ?></td>
-              <td data-label="Rola"><?= $account->isAdmin() ? 'správca' : 'používateľ' ?></td>
-            </tr>
-          <?php } ?>
-        </tbody>
-      </table>
-    </div>
+        <?php } ?>
+      </tbody>
+    </table>
   </div>
 </main>

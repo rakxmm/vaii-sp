@@ -2,7 +2,9 @@
 
 namespace App\Controllers;
 
+use App\Helpers\Validator;
 use App\Models\Bottle;
+use App\Models\Category;
 use Framework\Core\BaseController;
 use Framework\Http\HttpException;
 use Framework\Http\Request;
@@ -31,6 +33,7 @@ class CollectionController extends BaseController
     {
         return $this->html([
             'bottles' => Bottle::getAll('`userId` = ?', [$this->user->getId()], '`name`'),
+            'categories' => $this->categories()
         ]);
     }
 
@@ -39,7 +42,10 @@ class CollectionController extends BaseController
      */
     public function add(Request $request): Response
     {
-        return $this->html(['bottle' => new Bottle()], 'form');
+        return $this->html([
+            'bottle' => new Bottle(),
+            'categories' => $this->categories()
+        ], 'form');
     }
 
     /**
@@ -47,7 +53,10 @@ class CollectionController extends BaseController
      */
     public function edit(Request $request): Response
     {
-        return $this->html(['bottle' => $this->findBottle($request)], 'form');
+        return $this->html([
+            'bottle' => $this->findBottle($request),
+            'categories' => $this->categories()
+        ], 'form');
     }
 
     /**
@@ -60,17 +69,44 @@ class CollectionController extends BaseController
         }
 
         $bottle = $request->value('id') ? $this->findBottle($request) : new Bottle();
+
+        // Invalid values are not saved, the form is shown again with the errors
+        $errors = $this->validate($request);
+        if (count($errors) > 0) {
+            return $this->html([
+                'bottle' => $bottle,
+                'categories' => $this->categories(),
+                'errors' => $errors
+            ], 'form');
+        }
+
         $bottle->setFromRequest($request);
         $bottle->userId = $this->user->getId();
-        $rating = $request->value('rating');
-        $bottle->rating = $rating ? (int)$rating : null;
+        $bottle->categoryId = (int)$request->value('categoryId');
+        $bottle->rating = $this->ratingFromRequest($request);
         $bottle->save();
 
         return $this->redirect($this->url('collection.index'));
     }
 
     /**
-     * Deletes the bottle and returns to the list.
+     * AJAX: changes only the rating of one bottle directly in the table and returns the saved rating as JSON.
+     */
+    public function rate(Request $request): Response
+    {
+        if (!$request->isPost()) {
+            throw new HttpException(405);
+        }
+
+        $bottle = $this->findBottle($request);
+        $bottle->rating = $this->ratingFromRequest($request);
+        $bottle->save();
+
+        return $this->json(['rating' => $bottle->rating]);
+    }
+
+    /**
+     * Deletes the bottle. A normal form submit returns to the list, an AJAX call gets a JSON answer.
      */
     public function delete(Request $request): Response
     {
@@ -80,7 +116,63 @@ class CollectionController extends BaseController
 
         $this->findBottle($request)->delete();
 
+        if ($request->isAjax()) {
+            return $this->json(['deleted' => true]);
+        }
         return $this->redirect($this->url('collection.index'));
+    }
+
+    /**
+     * Reads the rating from the request: empty means "not rated" (null), otherwise it must be 1 to 5.
+     */
+    private function ratingFromRequest(Request $request): ?int
+    {
+        $rating = $request->value('rating');
+        if ($rating === null || $rating === '') {
+            return null;
+        }
+
+        if (!Validator::isNumber($rating, 1, 5)) {
+            throw new HttpException(400, 'Rating must be between 1 and 5.');
+        }
+        return (int)$rating;
+    }
+
+    /**
+     * Checks all fields of the bottle form. Returns a list of error messages; an empty list means everything is OK.
+     */
+    private function validate(Request $request): array
+    {
+        $errors = [];
+
+        if (!Validator::isText($request->value('name'), 100)) {
+            $errors[] = 'Name is required and can have at most 100 characters.';
+        }
+        if (!Validator::isText($request->value('producer'), 100)) {
+            $errors[] = 'Producer is required and can have at most 100 characters.';
+        }
+        if (Category::getOne((int)$request->value('categoryId')) === null) {
+            $errors[] = 'Choose a category from the list.';
+        }
+        if (!Validator::isText($request->value('country'), 50)) {
+            $errors[] = 'Country is required and can have at most 50 characters.';
+        }
+        if (!Validator::isNumber($request->value('vintage'), 1900, (int)date('Y'))) {
+            $errors[] = 'Vintage must be a number between 1900 and ' . date('Y') . '.';
+        }
+        if (!Validator::isNumber($request->value('quantity'), 0, 9999)) {
+            $errors[] = 'Quantity must be a number between 0 and 9999.';
+        }
+        if (!Validator::isText($request->value('location'), 100)) {
+            $errors[] = 'Storage location is required and can have at most 100 characters.';
+        }
+
+        $rating = $request->value('rating');
+        if ($rating !== null && $rating !== '' && !Validator::isNumber($rating, 1, 5)) {
+            $errors[] = 'Rating must be between 1 and 5.';
+        }
+
+        return $errors;
     }
 
     /**
@@ -90,8 +182,13 @@ class CollectionController extends BaseController
     {
         $bottle = Bottle::getOne($request->value('id'));
         if ($bottle === null || $bottle->userId !== $this->user->getId()) {
-            throw new HttpException(404, 'Fľaša sa nenašla.');
+            throw new HttpException(404, 'Bottle not found.');
         }
         return $bottle;
+    }
+
+    private function categories(): array
+    {
+        return Category::getAll(orderBy: '`id`');
     }
 }

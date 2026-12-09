@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Helpers\Validator;
 use App\Models\Bottle;
 use App\Models\Note;
 use Framework\Core\BaseController;
@@ -35,7 +36,7 @@ class NoteController extends BaseController
                 '`bottleId` IN (SELECT `id` FROM `bottles` WHERE `userId` = ?)',
                 [$this->user->getId()],
                 '`date` DESC'
-            ),
+            )
         ]);
     }
 
@@ -48,7 +49,10 @@ class NoteController extends BaseController
         $note->bottleId = (int)$request->value('bottleId');
         $note->date = date('Y-m-d');
 
-        return $this->html(['note' => $note, 'bottles' => $this->myBottles()], 'form');
+        return $this->html([
+            'note' => $note,
+            'bottles' => $this->myBottles()
+        ], 'form');
     }
 
     /**
@@ -56,7 +60,10 @@ class NoteController extends BaseController
      */
     public function edit(Request $request): Response
     {
-        return $this->html(['note' => $this->findNote($request), 'bottles' => $this->myBottles()], 'form');
+        return $this->html([
+            'note' => $this->findNote($request),
+            'bottles' => $this->myBottles()
+        ], 'form');
     }
 
     /**
@@ -69,12 +76,19 @@ class NoteController extends BaseController
         }
 
         $note = $request->value('id') ? $this->findNote($request) : new Note();
-        $note->setFromRequest($request);
 
-        // The bottle id comes from the form, so it must be checked too
-        if (!$this->isMyBottle($note->bottleId)) {
-            throw new HttpException(403);
+        // Invalid values are not saved, the form is shown again with the errors
+        $errors = $this->validate($request);
+        if (count($errors) > 0) {
+            return $this->html([
+                'note' => $note,
+                'bottles' => $this->myBottles(),
+                'errors' => $errors
+            ], 'form');
         }
+
+        $note->setFromRequest($request);
+        $note->bottleId = (int)$request->value('bottleId');
         $note->save();
 
         return $this->redirect($this->url('note.index'));
@@ -101,14 +115,46 @@ class NoteController extends BaseController
     {
         $note = Note::getOne($request->value('id'));
         if ($note === null || !$this->isMyBottle($note->bottleId)) {
-            throw new HttpException(404, 'Poznámka sa nenašla.');
+            throw new HttpException(404, 'Note not found.');
         }
         return $note;
     }
 
+    /**
+     * Checks all fields of the note form. Returns a list of error messages; an empty list means everything is OK.
+     */
+    private function validate(Request $request): array
+    {
+        $errors = [];
+
+        // The bottle id comes from the form, so it must be one of the user's own bottles
+        if (!$this->isMyBottle((int)$request->value('bottleId'))) {
+            $errors[] = 'Choose a bottle from your collection.';
+        }
+
+        // Dates in the format YYYY-MM-DD can be compared as text
+        $date = $request->value('date');
+        if (!Validator::isDate($date) || $date > date('Y-m-d')) {
+            $errors[] = 'Date must be valid and cannot be in the future.';
+        }
+
+        if (!Validator::isText($request->value('taste'), 500)) {
+            $errors[] = 'Taste is required and can have at most 500 characters.';
+        }
+        if (!Validator::isText($request->value('food'), 100)) {
+            $errors[] = 'Food pairing is required and can have at most 100 characters.';
+        }
+
+        return $errors;
+    }
+
     private function isMyBottle(?int $bottleId): bool
     {
-        return Bottle::getOne($bottleId)?->userId === $this->user->getId();
+        $bottle = Bottle::getOne($bottleId);
+        if ($bottle === null) {
+            return false;
+        }
+        return $bottle->userId === $this->user->getId();
     }
 
     private function myBottles(): array

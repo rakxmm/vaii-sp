@@ -19,7 +19,7 @@ class Configuration
     /**
      * Application name.
      */
-    public const APP_NAME = 'Pivničný sommelier';
+    public const APP_NAME = 'Cellar Sommelier';
 
     /**
      * Version of the framework.

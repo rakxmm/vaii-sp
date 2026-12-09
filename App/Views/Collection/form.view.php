@@ -1,83 +1,81 @@
 <?php
 
-use App\Models\Bottle;
-
 /** @var \Framework\Support\LinkGenerator $link */
 /** @var \App\Models\Bottle $bottle */
+/** @var \App\Models\Category[] $categories */
+/** @var string[]|null $errors */
 
-$title = $bottle->id === null ? 'Pridať fľašu' : 'Upraviť fľašu';
+if ($bottle->id === null) {
+    $title = 'Add bottle';
+} else {
+    $title = 'Edit bottle';
+}
 ?>
 
-<main class="site-main">
-  <div class="container">
-    <div class="subbar">
-      <nav class="breadcrumbs" aria-label="Omrvinková navigácia">
-        <ol>
-          <li><a href="<?= $link->url('home.index') ?>">Domov</a></li>
-          <li><a href="<?= $link->url('collection.index') ?>">Moja zbierka</a></li>
-          <li><span aria-current="page"><?= $title ?></span></li>
-        </ol>
-      </nav>
+<main class="container">
+  <h1><?= $title ?></h1>
+
+  <form class="form" method="post" action="<?= $link->url('collection.save') ?>">
+    <?php if (!empty($errors)) { ?>
+      <ul class="form-error">
+        <?php foreach ($errors as $error) { ?>
+          <li><?= e($error) ?></li>
+        <?php } ?>
+      </ul>
+    <?php } ?>
+
+    <input type="hidden" name="id" value="<?= e($bottle->id) ?>">
+
+    <div class="field">
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name" class="input" value="<?= e($bottle->name) ?>" maxlength="100" required>
     </div>
 
-    <h1 class="form-title"><?= $title ?></h1>
+    <div class="field">
+      <label for="producer">Producer</label>
+      <input type="text" id="producer" name="producer" class="input" value="<?= e($bottle->producer) ?>" maxlength="100" required>
+    </div>
 
-    <form class="bottle-form" method="post" action="<?= $link->url('collection.save') ?>">
-      <input type="hidden" name="id" value="<?= e($bottle->id) ?>">
+    <div class="field">
+      <label for="categoryId">Category</label>
+      <select id="categoryId" name="categoryId" class="input" required>
+        <?php foreach ($categories as $category) { ?>
+          <option value="<?= $category->id ?>"<?= $category->id === $bottle->categoryId ? ' selected' : '' ?>><?= e($category->name) ?></option>
+        <?php } ?>
+      </select>
+    </div>
 
-      <div class="field">
-        <label for="name">Názov</label>
-        <input type="text" id="name" name="name" class="input" value="<?= e($bottle->name) ?>" maxlength="100" required>
-      </div>
+    <div class="field">
+      <label for="country">Country</label>
+      <input type="text" id="country" name="country" class="input" value="<?= e($bottle->country ?? 'Slovensko') ?>" maxlength="50" required>
+    </div>
 
-      <div class="field">
-        <label for="producer">Výrobca</label>
-        <input type="text" id="producer" name="producer" class="input" value="<?= e($bottle->producer) ?>" maxlength="100" required>
-      </div>
+    <div class="field">
+      <label for="vintage">Vintage</label>
+      <input type="number" id="vintage" name="vintage" class="input" value="<?= e($bottle->vintage) ?>" min="1900" max="<?= date('Y') ?>" required>
+    </div>
 
-      <div class="field">
-        <label for="category">Kategória</label>
-        <select id="category" name="category" class="select">
-          <?php foreach (Bottle::CATEGORIES as $category) { ?>
-            <option<?= $category === $bottle->category ? ' selected' : '' ?>><?= e($category) ?></option>
-          <?php } ?>
-        </select>
-      </div>
+    <div class="field">
+      <label for="quantity">Quantity</label>
+      <input type="number" id="quantity" name="quantity" class="input" value="<?= e($bottle->quantity ?? 1) ?>" min="0" max="9999" required>
+    </div>
 
-      <div class="field">
-        <label for="country">Krajina</label>
-        <input type="text" id="country" name="country" class="input" value="<?= e($bottle->country ?? 'Slovensko') ?>" maxlength="50" required>
-      </div>
+    <div class="field">
+      <label for="location">Storage location</label>
+      <input type="text" id="location" name="location" class="input" value="<?= e($bottle->location) ?>" maxlength="100" required>
+    </div>
 
-      <div class="field">
-        <label for="vintage">Ročník</label>
-        <input type="number" id="vintage" name="vintage" class="input" value="<?= e($bottle->vintage) ?>" min="1900" max="2100" required>
-      </div>
+    <div class="field">
+      <label for="rating">Rating</label>
+      <select id="rating" name="rating" class="input">
+        <option value="">Not rated yet</option>
+        <?php for ($i = 1; $i <= 5; $i++) { ?>
+          <option value="<?= $i ?>"<?= $i === $bottle->rating ? ' selected' : '' ?>><?= str_repeat('★', $i) ?></option>
+        <?php } ?>
+      </select>
+    </div>
 
-      <div class="field">
-        <label for="quantity">Počet kusov</label>
-        <input type="number" id="quantity" name="quantity" class="input" value="<?= e($bottle->quantity ?? 1) ?>" min="0" required>
-      </div>
-
-      <div class="field">
-        <label for="location">Kde je uložená</label>
-        <input type="text" id="location" name="location" class="input" value="<?= e($bottle->location) ?>" maxlength="100" required>
-      </div>
-
-      <div class="field">
-        <label for="rating">Hodnotenie</label>
-        <select id="rating" name="rating" class="select">
-          <option value="">Zatiaľ nehodnotené</option>
-          <?php for ($i = 1; $i <= 5; $i++) { ?>
-            <option value="<?= $i ?>"<?= $i === $bottle->rating ? ' selected' : '' ?>><?= str_repeat('★', $i) ?></option>
-          <?php } ?>
-        </select>
-      </div>
-
-      <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Uložiť</button>
-        <a href="<?= $link->url('collection.index') ?>" class="btn">Zrušiť</a>
-      </div>
-    </form>
-  </div>
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a href="<?= $link->url('collection.index') ?>" class="btn">Cancel</a>
+  </form>
 </main>

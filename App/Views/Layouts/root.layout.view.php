@@ -3,26 +3,13 @@
 /** @var string $contentHTML */
 /** @var \Framework\Auth\AppUser $user */
 /** @var \Framework\Support\LinkGenerator $link */
-
-// Pages implemented as controller actions; used for the main menu and the page title.
-// The menu shows only pages the user may open (access itself is checked in the controllers).
-$pages = [$link->url('home.index') => 'Úvod'];
-if ($user->isLoggedIn()) {
-    $pages[$link->url('collection.index')] = 'Moja zbierka';
-    $pages[$link->url('note.index')] = 'Poznámky';
-    if ($user->isAdmin()) {
-        $pages[$link->url('admin.index')] = 'Správa';
-    }
-}
-$currentUrl = $link->url('index');
-$pageTitle = $pages[$currentUrl] ?? null;
 ?>
 <!DOCTYPE html>
-<html lang="sk">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= $pageTitle !== null ? e($pageTitle) . ' | ' : '' ?><?= App\Configuration::APP_NAME ?></title>
+    <title><?= App\Configuration::APP_NAME ?></title>
     <!-- Favicons -->
     <link rel="apple-touch-icon" sizes="180x180" href="<?= $link->asset('favicons/apple-touch-icon.png') ?>">
     <link rel="icon" type="image/png" sizes="32x32" href="<?= $link->asset('favicons/favicon-32x32.png') ?>">
@@ -34,61 +21,37 @@ $pageTitle = $pages[$currentUrl] ?? null;
 <body>
 
 <header class="site-header">
-    <div class="container header-inner">
-        <a class="brand" href="<?= $link->url('home.index') ?>">
-            <span class="brand-logo" aria-hidden="true">LOGO</span>
-            <span><?= App\Configuration::APP_NAME ?></span>
-        </a>
+    <a class="brand" href="<?= $link->url('home.index') ?>"><?= App\Configuration::APP_NAME ?></a>
 
-        <input type="checkbox" id="nav-toggle" class="toggle-input" aria-label="Menu">
-        <label for="nav-toggle" class="nav-toggle">&#9776;</label>
-
-        <nav class="main-nav" aria-label="Hlavné menu">
-            <ul>
-                <?php foreach ($pages as $url => $label) { ?>
-                    <li><a href="<?= e($url) ?>"<?= $url === $currentUrl ? ' aria-current="page"' : '' ?>><?= e($label) ?></a></li>
-                <?php } ?>
-                <li><a href="#">Udalosti</a></li>
-            </ul>
-        </nav>
-
+    <ul class="nav">
+        <li><a class="nav-link" href="<?= $link->url('home.index') ?>">Home</a></li>
         <?php if ($user->isLoggedIn()) { ?>
-            <details class="account">
-                <summary>
-                    <span class="avatar" aria-hidden="true"><?= e(mb_substr($user->getName(), 0, 1)) ?></span>
-                    <span class="account-name"><?= e($user->getName()) ?></span>
-                    <span class="chevron" aria-hidden="true">&#9662;</span>
-                </summary>
-                <ul class="dropdown">
-                    <li>
-                        <form method="post" action="<?= $link->url('auth.logout') ?>">
-                            <button type="submit" class="danger">Odhlásiť sa</button>
-                        </form>
-                    </li>
-                </ul>
-            </details>
-        <?php } else { ?>
-            <div class="account account-links">
-                <a href="<?= $link->url('auth.login') ?>" class="btn">Prihlásiť sa</a>
-                <a href="<?= $link->url('auth.register') ?>" class="btn btn-primary">Registrovať</a>
-            </div>
+            <li><a class="nav-link" href="<?= $link->url('collection.index') ?>">My collection</a></li>
+            <li><a class="nav-link" href="<?= $link->url('note.index') ?>">Notes</a></li>
+            <?php if ($user->isAdmin()) { ?>
+                <li><a class="nav-link" href="<?= $link->url('category.index') ?>">Categories</a></li>
+                <li><a class="nav-link" href="<?= $link->url('admin.index') ?>">Administration</a></li>
+            <?php } ?>
         <?php } ?>
-    </div>
+    </ul>
+
+    <?php if ($user->isLoggedIn()) { ?>
+        <form class="account" method="post" action="<?= $link->url('auth.logout') ?>">
+            <span><?= e($user->getName()) ?></span>
+            <button type="submit" class="btn">Log out</button>
+        </form>
+    <?php } else { ?>
+        <div class="account">
+            <a href="<?= $link->url('auth.login') ?>" class="btn">Log in</a>
+            <a href="<?= $link->url('auth.register') ?>" class="btn">Sign up</a>
+        </div>
+    <?php } ?>
 </header>
 
 <?= $contentHTML ?>
 
 <footer class="site-footer">
-    <div class="container footer-inner">
-        <p>&copy; <?= date('Y') ?> <?= App\Configuration::APP_NAME ?></p>
-        <nav aria-label="Doplnkové odkazy">
-            <ul>
-                <li><a href="#">O aplikácii</a></li>
-                <li><a href="#">Kontakt</a></li>
-                <li><a href="#">Podmienky používania</a></li>
-            </ul>
-        </nav>
-    </div>
+    &copy; <?= date('Y') ?> <?= App\Configuration::APP_NAME ?>
 </footer>
 
 </body>

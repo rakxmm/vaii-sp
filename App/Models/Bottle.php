@@ -12,20 +12,23 @@ use Framework\Core\Model;
  */
 class Bottle extends Model
 {
-    public const CATEGORIES = ['Červené víno', 'Biele víno', 'Ružové víno', 'Whisky', 'Rum', 'Ostatné'];
-
-    // Rating is set separately in the controller, because an empty value means "not rated" (NULL).
-    // The owner (userId) is never taken from the form.
-    protected static ?array $fillable = ['name', 'producer', 'category', 'country', 'vintage', 'quantity', 'location'];
+    // Rating and category are set separately in the controller: an empty rating means "not rated" (NULL)
+    // and the category must be checked against the DB. The owner (userId) is never taken from the form.
+    protected static ?array $fillable = ['name', 'producer', 'country', 'vintage', 'quantity', 'location'];
 
     public ?int $id = null;
     public ?int $userId = null;
     public ?string $name = null;
     public ?string $producer = null;
-    public ?string $category = null;
+    public ?int $categoryId = null;
     public ?string $country = null;
     public ?int $vintage = null;
     public ?int $quantity = null;
     public ?string $location = null;
     public ?int $rating = null;
+
+    public function getCategory(): ?Category
+    {
+        return $this->getOneRelated(Category::class);
+    }
 }

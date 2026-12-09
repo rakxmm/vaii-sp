@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Configuration;
+use App\Helpers\Validator;
 use App\Models\User;
 use Framework\Core\BaseController;
 use Framework\Http\HttpException;
@@ -32,10 +33,13 @@ class AuthController extends BaseController
             if ($this->app->getAuthenticator()->login($request->value('username'), $request->value('password'))) {
                 return $this->redirect($this->url('collection.index'));
             }
-            $message = 'Nesprávne meno alebo heslo.';
+            $message = 'Incorrect username or password.';
         }
 
-        return $this->html(['message' => $message, 'username' => $request->value('username')]);
+        return $this->html([
+            'message' => $message,
+            'username' => $request->value('username')
+        ]);
     }
 
     /**
@@ -45,14 +49,17 @@ class AuthController extends BaseController
     {
         $message = null;
         if ($request->isPost()) {
-            $username = trim($request->value('username') ?? '');
-            $password = $request->value('password') ?? '';
+            $username = $request->value('username');
+            $password = $request->value('password');
 
-            if ($username === '' || $password === '') {
-                $message = 'Vyplň meno aj heslo.';
-            } elseif (User::getCount('`username` = ?', [$username]) > 0) {
-                $message = 'Toto meno už niekto používa.';
+            if (!Validator::isText($username, 50) || mb_strlen(trim($username)) < 3) {
+                $message = 'Username must be 3 to 50 characters long.';
+            } elseif (!Validator::isText($password, 100) || mb_strlen($password) < 6) {
+                $message = 'Password must be 6 to 100 characters long.';
+            } elseif (User::getCount('`username` = ?', [trim($username)]) > 0) {
+                $message = 'This username is already taken.';
             } else {
+                $username = trim($username);
                 $user = new User();
                 $user->username = $username;
                 $user->password = password_hash($password, PASSWORD_DEFAULT);
@@ -63,7 +70,10 @@ class AuthController extends BaseController
             }
         }
 
-        return $this->html(['message' => $message, 'username' => $request->value('username')]);
+        return $this->html([
+            'message' => $message,
+            'username' => $request->value('username')
+        ]);
     }
 
     /**
