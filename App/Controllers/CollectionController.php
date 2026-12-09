@@ -18,6 +18,12 @@ use Framework\Http\Responses\Response;
  */
 class CollectionController extends BaseController
 {
+    // How many bottles are shown on one page
+    private const PER_PAGE = 5;
+
+    // Columns the table can be sorted by. The column name goes straight into SQL, so only these are allowed.
+    private const SORT_COLUMNS = ['name', 'vintage', 'quantity', 'rating'];
+
     /**
      * The collection is available only to logged-in users.
      */
@@ -27,13 +33,72 @@ class CollectionController extends BaseController
     }
 
     /**
-     * Displays the bottles of the logged-in user.
+     * Displays one page of the user's bottles. Filters, sorting and the page come from the URL,
+     * e.g. ?c=collection&search=frank&category=1&sort=vintage&dir=desc&page=2
      */
     public function index(Request $request): Response
     {
+        // Filters; an empty value means "all"
+        $search = trim($request->value('search') ?? '');
+        $country = $request->value('country') ?? '';
+        $category = (int)$request->value('category');
+
+        // The WHERE part of the query is built step by step, the values go separately as parameters
+        $where = '`userId` = ?';
+        $params = [$this->user->getId()];
+        if ($search !== '') {
+            $where .= ' AND (`name` LIKE ? OR `producer` LIKE ?)';
+            $params[] = '%' . $search . '%'; // name
+            $params[] = '%' . $search . '%'; // producer
+        }
+        if ($country !== '') {
+            $where .= ' AND `country` = ?';
+            $params[] = $country;
+        }
+        if ($category > 0) {
+            $where .= ' AND `categoryId` = ?';
+            $params[] = $category;
+        }
+
+        // Sorting
+        $sort = $request->value('sort');
+        if (!in_array($sort, self::SORT_COLUMNS)) {
+            $sort = 'name';
+        }
+        $dir = 'asc';
+        if ($request->value('dir') === 'desc') {
+            $dir = 'desc';
+        }
+
+        // Paging: count all matching bottles, then load only the bottles of the current page
+        $total = Bottle::getCount($where, $params);
+        $pages = (int)ceil($total / self::PER_PAGE);
+        if ($pages < 1) {
+            $pages = 1;
+        }
+        $page = (int)$request->value('page');
+        if ($page < 1) {
+            $page = 1;
+        }
+        if ($page > $pages) {
+            $page = $pages;
+        }
+        $offset = ($page - 1) * self::PER_PAGE;
+
+        $bottles = Bottle::getAll($where, $params, "`$sort` $dir, `name`", self::PER_PAGE, $offset);
+
         return $this->html([
-            'bottles' => Bottle::getAll('`userId` = ?', [$this->user->getId()], '`name`'),
-            'categories' => $this->categories()
+            'bottles' => $bottles,
+            'categories' => $this->categories(),
+            'countries' => $this->countries(),
+            'search' => $search,
+            'country' => $country,
+            'category' => $category,
+            'sort' => $sort,
+            'dir' => $dir,
+            'total' => $total,
+            'page' => $page,
+            'pages' => $pages
         ]);
     }
 
@@ -190,5 +255,19 @@ class CollectionController extends BaseController
     private function categories(): array
     {
         return Category::getAll(orderBy: '`id`');
+    }
+
+    /**
+     * Countries of all the user's bottles, each only once, for the country filter.
+     */
+    private function countries(): array
+    {
+        $countries = [];
+        foreach (Bottle::getAll('`userId` = ?', [$this->user->getId()], '`country`') as $bottle) {
+            if (!in_array($bottle->country, $countries)) {
+                $countries[] = $bottle->country;
+            }
+        }
+        return $countries;
     }
 }

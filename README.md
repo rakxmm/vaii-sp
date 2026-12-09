@@ -103,5 +103,5 @@ Ak už databáza v Dockeri existuje zo starších úloh, treba ju vytvoriť nano
 | Registrovaný používateľ | `usr` | `usr` |
 
 - Neprihlásený návštevník vidí len úvodnú stránku a môže sa prihlásiť alebo zaregistrovať.
-- Používateľ vidí a upravuje iba svoje fľaše a poznámky k nim (testovací používateľ má 4 fľaše, správca 2).
+- Používateľ vidí a upravuje iba svoje fľaše a poznámky k nim (testovací používateľ má 12 fliaš, správca 2).
 - Stránky Kategórie (pridanie, úprava a odstránenie kategórií) a Správa (zoznam používateľov) otvorí iba správca. Kategóriu, do ktorej patria fľaše, nemožno odstrániť.

@@ -152,14 +152,6 @@ th {
   background: #f0e4e8;
 }
 
-.sort-btn {
-  padding: 0;
-  border: 0;
-  background: none;
-  font-weight: bold;
-  cursor: pointer;
-}
-
 .muted {
   font-size: 13px;
   color: #777;
@@ -195,7 +187,10 @@ th {
   min-width: 0;
 }
 
-.category-list {
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
   padding: 0;
   list-style: none;
 }
