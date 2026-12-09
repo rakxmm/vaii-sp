@@ -15,6 +15,7 @@ if ($category->id === null) {
   <h1><?= $title ?></h1>
 
   <form class="form" method="post" action="<?= $link->url('category.save') ?>">
+    <input type="hidden" name="csrf_token" value="<?= \App\Helpers\Csrf::token() ?>">
     <?php if (!empty($errors)) { ?>
       <ul class="form-error">
         <?php foreach ($errors as $error) { ?>

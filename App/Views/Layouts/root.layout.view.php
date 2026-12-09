@@ -9,6 +9,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- CSRF token for AJAX requests that do not send a whole form -->
+    <meta name="csrf-token" content="<?= \App\Helpers\Csrf::token() ?>">
     <title><?= App\Configuration::APP_NAME ?></title>
     <!-- Favicons -->
     <link rel="apple-touch-icon" sizes="180x180" href="<?= $link->asset('favicons/apple-touch-icon.png') ?>">
@@ -37,6 +39,7 @@
 
     <?php if ($user->isLoggedIn()) { ?>
         <form class="account" method="post" action="<?= $link->url('auth.logout') ?>">
+            <input type="hidden" name="csrf_token" value="<?= \App\Helpers\Csrf::token() ?>">
             <span><?= e($user->getName()) ?></span>
             <button type="submit" class="btn">Log out</button>
         </form>

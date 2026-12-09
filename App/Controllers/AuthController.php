@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Configuration;
+use App\Helpers\Csrf;
 use App\Helpers\Validator;
 use App\Models\User;
 use Framework\Core\BaseController;
@@ -18,6 +19,14 @@ use Framework\Http\Responses\Response;
  */
 class AuthController extends BaseController
 {
+    /**
+     * Login and registration are open to everyone, but a sent form must carry the CSRF token.
+     */
+    public function authorize(Request $request, string $action): bool
+    {
+        return Csrf::isValid($request);
+    }
+
     public function index(Request $request): Response
     {
         return $this->redirect(Configuration::LOGIN_URL);

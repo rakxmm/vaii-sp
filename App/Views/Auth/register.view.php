@@ -9,6 +9,7 @@
   <h1>Sign up</h1>
 
   <form class="form" method="post" action="<?= $link->url('auth.register') ?>">
+    <input type="hidden" name="csrf_token" value="<?= \App\Helpers\Csrf::token() ?>">
     <?php if ($message) { ?>
       <p class="form-error"><?= e($message) ?></p>
     <?php } ?>

@@ -37,6 +37,7 @@
               <a href="<?= $link->url('note.edit', ['id' => $note->id]) ?>">Edit</a>
               <form class="inline-form" method="post" action="<?= $link->url('note.delete') ?>" onsubmit="return confirm('Really delete this note?')">
                 <input type="hidden" name="id" value="<?= $note->id ?>">
+                <input type="hidden" name="csrf_token" value="<?= \App\Helpers\Csrf::token() ?>">
                 <button type="submit" class="btn-danger">Delete</button>
               </form>
             </td>

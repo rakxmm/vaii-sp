@@ -9,6 +9,7 @@
   <h1>Log in</h1>
 
   <form class="form" method="post" action="<?= $link->url('auth.login') ?>">
+    <input type="hidden" name="csrf_token" value="<?= \App\Helpers\Csrf::token() ?>">
     <?php if ($message) { ?>
       <p class="form-error"><?= e($message) ?></p>
     <?php } ?>

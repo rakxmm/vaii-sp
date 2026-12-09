@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Helpers\Csrf;
 use App\Helpers\Validator;
 use App\Models\Bottle;
 use App\Models\Note;
@@ -19,11 +20,11 @@ use Framework\Http\Responses\Response;
 class NoteController extends BaseController
 {
     /**
-     * Notes are available only to logged-in users.
+     * Notes are available only to logged-in users. A sent form must also carry the CSRF token.
      */
     public function authorize(Request $request, string $action): bool
     {
-        return $this->user->isLoggedIn();
+        return $this->user->isLoggedIn() && Csrf::isValid($request);
     }
 
     /**

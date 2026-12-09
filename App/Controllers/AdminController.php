@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Helpers\Csrf;
 use App\Helpers\Validator;
 use App\Models\User;
 use Framework\Core\BaseController;
@@ -19,10 +20,11 @@ class AdminController extends BaseController
 {
     /**
      * Only an admin may enter. A guest is redirected to login, a logged-in user gets 403 Forbidden.
+     * A sent form must also carry the CSRF token.
      */
     public function authorize(Request $request, string $action): bool
     {
-        return $this->user->isLoggedIn() && $this->user->isAdmin();
+        return $this->user->isLoggedIn() && $this->user->isAdmin() && Csrf::isValid($request);
     }
 
     /**

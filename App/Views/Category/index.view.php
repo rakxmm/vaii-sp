@@ -35,6 +35,7 @@
               <a href="<?= $link->url('category.edit', ['id' => $category->id]) ?>">Edit</a>
               <form class="inline-form" method="post" action="<?= $link->url('category.delete') ?>" onsubmit="return confirm('Really delete this category?')">
                 <input type="hidden" name="id" value="<?= $category->id ?>">
+                <input type="hidden" name="csrf_token" value="<?= \App\Helpers\Csrf::token() ?>">
                 <button type="submit" class="btn-danger">Delete</button>
               </form>
             </td>
