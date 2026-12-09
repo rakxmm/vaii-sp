@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Helpers\Csrf;
 use App\Helpers\Validator;
 use App\Models\Bottle;
 use App\Models\Category;
@@ -25,11 +26,11 @@ class CollectionController extends BaseController
     private const SORT_COLUMNS = ['name', 'vintage', 'quantity', 'rating'];
 
     /**
-     * The collection is available only to logged-in users.
+     * The collection is available only to logged-in users. A sent form must also carry the CSRF token.
      */
     public function authorize(Request $request, string $action): bool
     {
-        return $this->user->isLoggedIn();
+        return $this->user->isLoggedIn() && Csrf::isValid($request);
     }
 
     /**
@@ -38,10 +39,23 @@ class CollectionController extends BaseController
      */
     public function index(Request $request): Response
     {
-        // Filters; an empty value means "all"
-        $search = trim($request->value('search') ?? '');
-        $country = $request->value('country') ?? '';
-        $category = (int)$request->value('category');
+        // Filters; an empty value means "all". Anything that is not text (e.g. ?search[]=x) is ignored.
+        $search = $request->value('search');
+        if (!is_string($search)) {
+            $search = '';
+        }
+        $search = trim($search);
+
+        $country = $request->value('country');
+        if (!is_string($country)) {
+            $country = '';
+        }
+
+        $category = $request->value('category');
+        if (!is_string($category)) {
+            $category = '';
+        }
+        $category = (int)$category;
 
         // The WHERE part of the query is built step by step, the values go separately as parameters
         $where = '`userId` = ?';
@@ -87,7 +101,7 @@ class CollectionController extends BaseController
 
         $bottles = Bottle::getAll($where, $params, "`$sort` $dir, `name`", self::PER_PAGE, $offset);
 
-        return $this->html([
+        $data = [
             'bottles' => $bottles,
             'categories' => $this->categories(),
             'countries' => $this->countries(),
@@ -99,7 +113,14 @@ class CollectionController extends BaseController
             'total' => $total,
             'page' => $page,
             'pages' => $pages
-        ]);
+        ];
+
+        // AJAX (filter, sorting or page changed in JavaScript): only the list is sent back, not the whole page
+        if ($request->isAjax()) {
+            $data['ajax'] = true;
+            return $this->html($data, 'list');
+        }
+        return $this->html($data);
     }
 
     /**

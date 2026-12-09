@@ -1,29 +1,73 @@
-// Interactivity of the bottle collection page. Filtering, sorting and paging are done on the server,
-// this file adds two AJAX calls (changing the rating in the table, deleting a bottle)
-// and sends the filter form right after a select is changed.
+// Interactivity of the bottle collection page, using AJAX (fetch):
+// 1. filtering, sorting and paging load a new list without reloading the page,
+// 2. the rating is saved directly in the table,
+// 3. a bottle is deleted in the background.
+// The list is replaced after every load, so the events are caught on the #bottle-list element
+// that stays on the page (event delegation) and not on the buttons themselves.
 
 class BottleList {
     constructor() {
-        this.filterForm = document.querySelector('.filters');
-        this.count = document.querySelector('#bottle-count');
-        this.total = Number(this.count.dataset.total);
+        this.list = document.querySelector('#bottle-list');
+        // The CSRF token is in the page header; requests that change data must send it
+        this.csrfToken = document.querySelector('meta[name="csrf-token"]').content;
     }
 
     init() {
-        // Choosing a country or a category sends the filter form at once, no need to click "Filter"
-        for (const select of document.querySelectorAll('.auto-submit')) {
-            select.addEventListener('change', () => this.filterForm.submit());
-        }
-
-        for (const select of document.querySelectorAll('.rating-select')) {
-            select.addEventListener('change', () => this.saveRating(select));
-        }
-
-        for (const form of document.querySelectorAll('.delete-form')) {
-            form.addEventListener('submit', (event) => {
+        // Sending the filter form (Filter button or Enter in the search field)
+        this.list.addEventListener('submit', (event) => {
+            if (event.target.classList.contains('filters')) {
                 event.preventDefault();
-                this.deleteBottle(form);
-            });
+                this.loadFromForm(event.target);
+            }
+            if (event.target.classList.contains('delete-form')) {
+                event.preventDefault();
+                this.deleteBottle(event.target);
+            }
+        });
+
+        // Changing a select: country or category filter, or the rating of a bottle
+        this.list.addEventListener('change', (event) => {
+            if (event.target.classList.contains('auto-submit')) {
+                this.loadFromForm(event.target.form);
+            }
+            if (event.target.classList.contains('rating-select')) {
+                this.saveRating(event.target);
+            }
+        });
+
+        // Clicking a sort link in the table heading, a page number or "Reset filters"
+        this.list.addEventListener('click', (event) => {
+            const link = event.target.closest('th a, .pagination a, .ajax-link');
+            if (link !== null) {
+                event.preventDefault();
+                this.loadList(link.href);
+            }
+        });
+
+        // The browser's Back and Forward buttons load the list of the address they return to
+        window.addEventListener('popstate', () => this.loadList(location.href, false));
+    }
+
+    // Builds the address from the filter form, e.g. ?c=collection&search=vin&country=&category=2
+    loadFromForm(form) {
+        const params = new URLSearchParams(new FormData(form));
+        this.loadList('?' + params.toString());
+    }
+
+    // AJAX: asks the server for the list of the given address and puts it into the page
+    async loadList(url, remember = true) {
+        const response = await fetch(url, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        });
+        if (!response.ok) {
+            alert('Could not load the bottles.');
+            return;
+        }
+        this.list.innerHTML = await response.text();
+
+        // The address in the browser changes too (HTML5 History API), so the page can be bookmarked or reloaded
+        if (remember) {
+            history.pushState(null, '', url);
         }
     }
 
@@ -32,6 +76,7 @@ class BottleList {
         const data = new FormData();
         data.append('id', select.dataset.id);
         data.append('rating', select.value);
+        data.append('csrf_token', this.csrfToken);
 
         const response = await fetch(select.dataset.url, {
             method: 'POST',
@@ -61,7 +106,7 @@ class BottleList {
         setTimeout(() => note.remove(), 2000);
     }
 
-    // AJAX: sends the delete form in the background and removes the row from the table
+    // AJAX: sends the delete form in the background, then loads the current page of the list again
     async deleteBottle(form) {
         if (!confirm('Really delete this bottle along with its notes?')) {
             return;
@@ -77,14 +122,8 @@ class BottleList {
             return;
         }
 
-        form.closest('.bottle-row').remove();
-        this.total--;
-        this.count.textContent = 'Found: ' + this.total;
-
-        // When the last row of the page is gone, the page is loaded again to show the next bottles
-        if (document.querySelectorAll('.bottle-row').length === 0) {
-            location.reload();
-        }
+        // The reloaded list has the right count and moves the next bottle up from the following page
+        this.loadList(location.href, false);
     }
 }
 

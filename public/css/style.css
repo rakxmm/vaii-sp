@@ -310,7 +310,9 @@ tr:hover td {
   list-style: none;
 }
 
-.pagination a {
+/* Page numbers and the Previous/Next buttons */
+.pagination a,
+.pagination span {
   display: inline-block;
   min-width: 36px;
   padding: 5px 10px;
@@ -319,6 +321,17 @@ tr:hover td {
   background: var(--panel);
   text-align: center;
   text-decoration: none;
+}
+
+/* Previous and Next have the same width, so the page numbers are exactly in the middle */
+.pagination .page-step {
+  width: 90px;
+}
+
+/* Previous on the first page and Next on the last page cannot be clicked */
+.pagination .disabled {
+  background: transparent;
+  color: var(--muted);
 }
 
 /* Current page of the pagination */
