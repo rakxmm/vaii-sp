@@ -26,6 +26,8 @@ class Bottle extends Model
     public ?int $quantity = null;
     public ?string $location = null;
     public ?int $rating = null;
+    // File name of the uploaded photo in public/uploads, null when the bottle has no photo
+    public ?string $photo = null;
 
     public function getCategory(): ?Category
     {

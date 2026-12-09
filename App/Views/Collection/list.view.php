@@ -105,6 +105,9 @@ foreach ($sortColumns as $column => $label) {
           <?php foreach ($bottles as $bottle) { ?>
             <tr>
               <td>
+                <?php if ($bottle->photo !== null) { ?>
+                  <img src="<?= e(\App\Helpers\Photo::url($bottle->photo)) ?>" alt="" class="bottle-thumb">
+                <?php } ?>
                 <a href="<?= $link->url('collection.edit', ['id' => $bottle->id]) ?>"><?= e($bottle->name) ?></a><br>
                 <span class="muted"><?= e($bottle->producer) ?></span>
               </td>

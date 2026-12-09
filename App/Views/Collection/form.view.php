@@ -15,7 +15,8 @@ if ($bottle->id === null) {
 <main class="container">
   <h1><?= $title ?></h1>
 
-  <form class="form" method="post" action="<?= $link->url('collection.save') ?>">
+  <!-- multipart/form-data is needed, otherwise the browser does not send the chosen file -->
+  <form class="form" method="post" action="<?= $link->url('collection.save') ?>" enctype="multipart/form-data">
     <input type="hidden" name="csrf_token" value="<?= \App\Helpers\Csrf::token() ?>">
     <?php if (!empty($errors)) { ?>
       <ul class="form-error">
@@ -76,7 +77,20 @@ if ($bottle->id === null) {
       </select>
     </div>
 
+    <div class="field">
+      <label for="photo">Photo</label>
+      <?php if ($bottle->photo !== null) { ?>
+        <img src="<?= e(\App\Helpers\Photo::url($bottle->photo)) ?>" alt="Photo of <?= e($bottle->name) ?>" class="photo-preview">
+        <label class="checkbox"><input type="checkbox" name="removePhoto" value="1"> Remove photo</label>
+      <?php } ?>
+      <input type="file" id="photo" name="photo" class="input" accept="image/jpeg,image/png,image/webp" data-max-size="<?= \App\Helpers\Photo::MAX_SIZE ?>">
+      <span class="muted">JPG, PNG or WEBP, at most 10 MB. A new photo replaces the old one.</span>
+      <img id="photo-new" class="photo-preview" alt="Preview of the chosen photo" hidden>
+    </div>
+
     <button type="submit" class="btn btn-primary">Save</button>
     <a href="<?= $link->url('collection.index') ?>" class="btn">Cancel</a>
   </form>
 </main>
+
+<script src="<?= $link->asset('js/photo.js') ?>"></script>

@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Helpers\Csrf;
+use App\Helpers\Photo;
 use App\Helpers\Validator;
 use App\Models\Bottle;
 use App\Models\Category;
@@ -170,7 +171,20 @@ class CollectionController extends BaseController
         $bottle->userId = $this->user->getId();
         $bottle->categoryId = (int)$request->value('categoryId');
         $bottle->rating = $this->ratingFromRequest($request);
+
+        // "Remove photo" checkbox, or a new photo replaces the old one: the old file is deleted from the disk
+        $newPhoto = $request->file('photo');
+        if ($request->value('removePhoto') === '1' || Photo::isSent($newPhoto)) {
+            Photo::delete($bottle->photo);
+            $bottle->photo = null;
+        }
         $bottle->save();
+
+        // The photo is named by the bottle id (bottle-12.jpg); a new bottle gets its id only in the save above
+        if (Photo::isSent($newPhoto)) {
+            $bottle->photo = Photo::store($newPhoto, $bottle->id);
+            $bottle->save();
+        }
 
         return $this->redirect($this->url('collection.index'));
     }
@@ -200,7 +214,10 @@ class CollectionController extends BaseController
             throw new HttpException(405);
         }
 
-        $this->findBottle($request)->delete();
+        $bottle = $this->findBottle($request);
+        // The photo file is deleted together with the bottle, so no unused files stay on the disk
+        Photo::delete($bottle->photo);
+        $bottle->delete();
 
         if ($request->isAjax()) {
             return $this->json(['deleted' => true]);
@@ -256,6 +273,15 @@ class CollectionController extends BaseController
         $rating = $request->value('rating');
         if ($rating !== null && $rating !== '' && !Validator::isNumber($rating, 1, 5)) {
             $errors[] = 'Rating must be between 1 and 5.';
+        }
+
+        // The photo is optional; when a file is chosen, it must be a small enough image
+        $photo = $request->file('photo');
+        if (Photo::isSent($photo)) {
+            $photoError = Photo::check($photo);
+            if ($photoError !== null) {
+                $errors[] = $photoError;
+            }
         }
 
         return $errors;

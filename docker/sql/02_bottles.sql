@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS bottles (
     quantity INT NOT NULL DEFAULT 1,
     location VARCHAR(100) NOT NULL,
     rating INT NULL,
+    photo VARCHAR(255) NULL,
     FOREIGN KEY (userId) REFERENCES users (id) ON DELETE CASCADE,
     FOREIGN KEY (categoryId) REFERENCES categories (id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_slovak_ci;

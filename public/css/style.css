@@ -281,6 +281,29 @@ tr:hover td {
   margin-right: 8px;
 }
 
+/* Bottle photos: a small square in the table, a bigger preview in the form */
+.bottle-thumb {
+  float: left;
+  width: 44px;
+  height: 44px;
+  margin-right: 10px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.photo-preview {
+  display: block;
+  max-width: 200px;
+  max-height: 200px;
+  margin: 6px 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.checkbox {
+  font-weight: 400;
+}
+
 /* Collection page */
 .collection-layout {
   display: flex;
