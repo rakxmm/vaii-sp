@@ -10,13 +10,13 @@ Pivničný sommelier je webová aplikácia pre milovníkov vína a destilátov, 
 
 Aplikácia je určená domácim nadšencom, ktorí zbierajú víno alebo destiláty. Jej hlavným účelom je mať na jednom mieste prehľad o tom, čo používateľ vlastní, kde to má uložené a ako mu to chutilo. Používateľské rozhranie aplikácie je v angličtine.
 
-## Role
+## Role v projekte
 
 - **Návštevník (neprihlásený)** - vidí úvodnú stránku, môže sa zaregistrovať alebo prihlásiť.
 - **Používateľ** - spravuje vlastnú zbierku fliaš a degustačné poznámky k nim. Vidí iba svoje údaje.
 - **Správca** - má všetko, čo používateľ, a navyše spravuje kategórie nápojov a používateľské účty.
 
-## Čo aplikácia vie
+## Prípady použitia podľa rolí
 
 **Návštevník**
 - prezrie si úvodnú stránku s popisom aplikácie,
@@ -34,19 +34,20 @@ Aplikácia je určená domácim nadšencom, ktorí zbierajú víno alebo destil�
 - pridá, upraví a odstráni kategóriu nápoja (kategóriu, v ktorej sú fľaše, nemožno odstrániť),
 - zobrazí zoznam používateľov, vytvorí nový účet a zmení meno, heslo alebo rolu existujúceho účtu.
 
-## Entity a vzťahy
+## Plánované entity
 
-- **Používateľ** (`users`) - prihlasovacie meno, heslo (hash), rola (`user` alebo `admin`).
-- **Kategória** (`categories`) - názov a popis typu nápoja.
-- **Fľaša** (`bottles`) - názov, výrobca, krajina, ročník, počet kusov, miesto uloženia, hodnotenie, fotka.
-- **Degustačná poznámka** (`notes`) - dátum, opis chuti, jedlo, ku ktorému sa nápoj hodil.
+- **Používateľ** (`users`) - účet v systéme. Atribúty: prihlasovacie meno, heslo (hash), rola (`user` alebo `admin`). Vlastní fľaše.
+- **Kategória** (`categories`) - typ nápoja. Atribúty: názov, popis. Zaraďuje fľaše do skupín.
+- **Fľaša** (`bottles`) - položka v zbierke. Atribúty: názov, výrobca, krajina, ročník, počet kusov, miesto uloženia, hodnotenie, fotka. Patrí jednému používateľovi a jednej kategórii.
+- **Degustačná poznámka** (`notes`) - záznam o ochutnaní. Atribúty: dátum, opis chuti, jedlo, ku ktorému sa nápoj hodil. Patrí jednej fľaši.
 
-Vzťahy:
+## Vzťahy medzi entitami
+
 - **Používateľ - Fľaša (1:N):** používateľ vlastní viac fliaš, každá fľaša patrí jednému používateľovi.
 - **Kategória - Fľaša (1:N):** do kategórie patrí viac fliaš, každá fľaša má jednu kategóriu.
 - **Fľaša - Poznámka (1:N):** k jednej fľaši môže byť viac poznámok. Pri odstránení fľaše sa zmažú aj jej poznámky.
 
-## Stránky
+## Hlavné stránky aplikácie
 
 1. **Úvod** (`?c=home`) - predstavenie aplikácie.
 2. **Prihlásenie** (`?c=auth&a=login`) a **registrácia** (`?c=auth&a=register`).
@@ -55,6 +56,24 @@ Vzťahy:
 5. **Poznámky** (`?c=note`) a formulár poznámky.
 6. **Kategórie** (`?c=category`) - len správca.
 7. **Správa používateľov** (`?c=admin`) - len správca.
+
+## Rozdelenie funkcionality
+
+**Základné funkcie (hotové)**
+- registrácia, prihlásenie a odhlásenie, oddelenie verejnej a súkromnej časti,
+- plné CRUD nad fľašami, poznámkami a kategóriami,
+- správa používateľov a ich rolí správcom,
+- vyhľadávanie, filtrovanie, triedenie a stránkovanie zbierky cez AJAX.
+
+**Rozširujúce funkcie (hotové)**
+- nahrávanie fotografií fliaš,
+- hodnotenie fľaše priamo v zozname (in-place editing cez AJAX),
+- mazanie fľaše bez obnovenia stránky.
+
+**Rozširujúce funkcie (neimplementované)**
+- degustačné udalosti a priradenie fliaš k udalosti,
+- štatistiky zbierky,
+- zoznam "na dokúpenie".
 
 ## Ako sú splnené požiadavky
 
